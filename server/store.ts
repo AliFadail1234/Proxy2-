@@ -74,11 +74,22 @@ export function loadState(): ServerState {
     if (fs.existsSync(STATE_PATH)) {
       const raw = fs.readFileSync(STATE_PATH, 'utf-8');
       const parsed = JSON.parse(raw) as Partial<ServerState>;
+      const loadedConfig: AppConfig = {
+        ...getDefaultConfig(),
+        ...(parsed.config || {}),
+      };
+      // Upgrade the previous built-in default template if it still contains country/flag placeholders
+      if (loadedConfig.templateItem.includes('{flag}') && loadedConfig.templateItem.includes('{country}') && loadedConfig.templateItem.includes('رابط البروكسي #{index}')) {
+        loadedConfig.templateItem = DEFAULT_PRESET.item;
+        loadedConfig.proxiesPerPost = 1;
+        loadedConfig.inlineButtonColumns = 1;
+      }
+      if (loadedConfig.inlineButtonLabel.includes('{flag}') && loadedConfig.inlineButtonLabel.includes('اتصال #{index}')) {
+        loadedConfig.inlineButtonLabel = DEFAULT_PRESET.buttonLabel;
+      }
+
       memoryState = {
-        config: {
-          ...getDefaultConfig(),
-          ...(parsed.config || {}),
-        },
+        config: loadedConfig,
         proxies: Array.isArray(parsed.proxies) ? parsed.proxies : [],
         sources: Array.isArray(parsed.sources) ? parsed.sources : [],
         history: Array.isArray(parsed.history) ? parsed.history.slice(0, 100) : [],

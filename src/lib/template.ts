@@ -330,7 +330,7 @@ export function renderTelegramPost(
       const info = getCountryInfo(p.country);
       const ping = p.livePingMs ?? p.rttMs;
       const btnText = replaceAllTokens(
-        config.inlineButtonLabel || 'بروكسي {index} · {flag}',
+        config.inlineButtonLabel || '🔗 اتصال مباشر · {ping}ms',
         {
           '{index}': String(idx + 1),
           '{flag}': info.flag,

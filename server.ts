@@ -156,7 +156,7 @@ async function executePublish(
   }
 
   if (trigger === 'test') {
-    chosen = chosen.slice(0, Math.min(2, chosen.length));
+    chosen = chosen.slice(0, 1);
   }
 
   if (chosen.length === 0) {
