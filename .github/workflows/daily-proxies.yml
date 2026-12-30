@@ -2,9 +2,13 @@ name: Daily Telegram Proxies Publisher
 
 on:
   schedule:
-    - cron: '0 6 * * *'   # 09:00 Asia/Baghdad (UTC+3)
-    - cron: '0 18 * * *'  # 21:00 Asia/Baghdad (UTC+3)
+    - cron: '0 6 * * *'   # 09:00 صباحاً بتوقيت بغداد (UTC+3)
+    - cron: '0 12 * * *'  # 03:00 ظهراً بتوقيت بغداد (UTC+3)
+    - cron: '0 18 * * *'  # 09:00 مساءً بتوقيت بغداد (UTC+3)
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   publish:
@@ -19,8 +23,20 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch, rank & publish best Telegram proxies
+      - name: Fetch, rank, deduplicate & publish best proxy
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
         run: node scripts/publish.mjs
+
+      - name: Save published history to prevent duplicates
+        run: |
+          if [ -f published-state.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add published-state.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: record published proxy [skip ci]"
+              git push
+            fi
+          fi

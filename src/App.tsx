@@ -34,8 +34,8 @@ const FALLBACK_CONFIG: PublicConfig = {
   channelUsername: '',
   autoPublishEnabled: false,
   timezone: 'Asia/Baghdad',
-  scheduleTimes: ['09:00', '21:00'],
-  proxiesPerPost: 6,
+  scheduleTimes: ['09:00', '15:00', '21:00'],
+  proxiesPerPost: 1,
   filterPreset: 'best-iraq',
   preferredCountries: ['DE', 'NL', 'FI', 'TR'],
   avoidRecentlyPublished: true,
@@ -328,8 +328,10 @@ export default function App() {
           activeSection={activeSection}
           onOpenMobile={() => setMobileMenuOpen(true)}
           onRefresh={handleRefreshProxies}
+          onTestPublish={() => handlePublish('test')}
           onPublishNow={() => handlePublish('manual')}
           refreshing={refreshing}
+          testing={testing}
           publishing={publishing}
           canPublish={canPublish}
         />

@@ -124,16 +124,16 @@ export const TEMPLATE_PRESETS: TemplatePreset[] = [
   {
     id: 'iraq-proxy-custom',
     name: 'بروكسي العراق (قالبك المخصص)',
-    description: 'القالب المخصص لقناة @IraqProxyy مع تاريخ التحديث وروابط الاتصال والوسوم.',
+    description: 'القالب المخصص لقناة @IraqProxyy بدون اسم دولة أو علم — أفضل بروكسي يومي غير مكرر.',
     header:
       '<b>🇮🇶 بروكسي العراق | IRAQ PROXY</b>\nالتحديث: {date} · الساعة {time}\nمتوافق بعناية مع شبكات العراق.\n\n⚡ بروكسي تلغرام جديد لهذا اليوم\n🚀 سيرفر MTProto\n📡 يساعد على تحسين الاتصال بالتلغرام\n🔄 يتم تحديث البروكسيات يومياً',
     item:
-      '🔗 <b>رابط البروكسي #{index}:</b> {flag} {country} (<code>{ping} ms</code>)\n<a href="{link}">اضغط هنا للاتصال بالبروكسي</a>',
+      '🔗 <b>رابط البروكسي</b> (<code>{ping} ms</code>)\n<a href="{link}">اضغط هنا للاتصال بالبروكسي</a>',
     footer:
       'جرّبه وشاركنه ويانه إذا اشتغل عندك ❤️\n\n\u2066@IraqProxyy\u2069\n{tag}',
-    buttonLabel: '🔗 اتصال #{index} · {flag} {ping}ms',
+    buttonLabel: '🔗 اتصال مباشر · {ping}ms',
     includeButtons: true,
-    columns: 2,
+    columns: 1,
   },
   {
     id: 'iraq-daily-clean',
@@ -475,6 +475,9 @@ on:
 ${cronLines}
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   publish:
     runs-on: ubuntu-22.04
@@ -488,11 +491,23 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch, rank & publish best Telegram proxies
+      - name: Fetch, rank, deduplicate & publish best proxy
         env:
           TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: \${{ secrets.TELEGRAM_CHANNEL_ID }}
         run: node scripts/publish.mjs
+
+      - name: Save published history to prevent duplicates
+        run: |
+          if [ -f published-state.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add published-state.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: record published proxy [skip ci]"
+              git push
+            fi
+          fi
 `;
 }
 

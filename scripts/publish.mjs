@@ -1,6 +1,9 @@
 // scripts/publish.mjs
 // Free 24/7 Telegram MTProto proxy publisher (Node.js 20+, zero dependencies)
-// Secrets are read strictly from environment variables (GitHub Actions Secrets).
+// Publishes the #1 best non-duplicate proxy using the exact custom Iraq Proxy template.
+
+import fs from 'node:fs';
+import path from 'node:path';
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHANNEL_ID = process.env.TELEGRAM_CHANNEL_ID;
@@ -10,19 +13,20 @@ if (!BOT_TOKEN || !CHANNEL_ID) {
   process.exit(1);
 }
 
+const STATE_FILE = path.resolve(process.cwd(), 'published-state.json');
+
 const CONFIG = {
   timezone: 'Asia/Baghdad',
-  proxiesPerPost: 6,
-  filterPreset: 'best-iraq',
+  proxiesPerPost: 1,
   preferredCountries: ['DE', 'NL', 'FI', 'TR'],
   disableWebPreview: true,
   includeInlineButtons: true,
-  inlineButtonColumns: 2,
-  inlineButtonLabel: '🔗 اتصال #{index} · {flag} {ping}ms',
+  inlineButtonColumns: 1,
+  inlineButtonLabel: '🔗 اتصال مباشر · {ping}ms',
   templateHeader:
     '<b>🇮🇶 بروكسي العراق | IRAQ PROXY</b>\nالتحديث: {date} · الساعة {time}\nمتوافق بعناية مع شبكات العراق.\n\n⚡ بروكسي تلغرام جديد لهذا اليوم\n🚀 سيرفر MTProto\n📡 يساعد على تحسين الاتصال بالتلغرام\n🔄 يتم تحديث البروكسيات يومياً',
   templateItem:
-    '🔗 <b>رابط البروكسي #{index}:</b> {flag} {country} (<code>{ping} ms</code>)\n<a href="{link}">اضغط هنا للاتصال بالبروكسي</a>',
+    '🔗 <b>رابط البروكسي</b> (<code>{ping} ms</code>)\n<a href="{link}">اضغط هنا للاتصال بالبروكسي</a>',
   templateFooter: 'جرّبه وشاركنه ويانه إذا اشتغل عندك ❤️\n\n\u2066@IraqProxyy\u2069\n{tag}',
   customTag: '#بروكسي_العراق #تلغرام #Telegram #MTProto #Iraq',
   channelLabel: '@IraqProxyy',
@@ -35,29 +39,33 @@ const FEED_URLS = [
   'https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/stable/proxies.json',
 ];
 
-const COUNTRY_AR = {
-  IQ: { nameAr: 'العراق', flag: '🇮🇶' },
-  DE: { nameAr: 'ألمانيا', flag: '🇩🇪' },
-  NL: { nameAr: 'هولندا', flag: '🇳🇱' },
-  FI: { nameAr: 'فنلندا', flag: '🇫🇮' },
-  US: { nameAr: 'أمريكا', flag: '🇺🇸' },
-  GB: { nameAr: 'بريطانيا', flag: '🇬🇧' },
-  FR: { nameAr: 'فرنسا', flag: '🇫🇷' },
-  TR: { nameAr: 'تركيا', flag: '🇹🇷' },
-  IR: { nameAr: 'إيران', flag: '🇮🇷' },
-  RU: { nameAr: 'روسيا', flag: '🇷🇺' },
-  SE: { nameAr: 'السويد', flag: '🇸🇪' },
-  PL: { nameAr: 'بولندا', flag: '🇵🇱' },
-  CH: { nameAr: 'سويسرا', flag: '🇨🇭' },
-  AT: { nameAr: 'النمسا', flag: '🇦🇹' },
-  ES: { nameAr: 'إسبانيا', flag: '🇪🇸' },
-  IT: { nameAr: 'إيطاليا', flag: '🇮🇹' },
-  CA: { nameAr: 'كندا', flag: '🇨🇦' },
-  SG: { nameAr: 'سنغافورة', flag: '🇸🇬' },
-  JP: { nameAr: 'اليابان', flag: '🇯🇵' },
-  AE: { nameAr: 'الإمارات', flag: '🇦🇪' },
-  SA: { nameAr: 'السعودية', flag: '🇸🇦' },
-};
+function loadPublishedHistory() {
+  try {
+    if (fs.existsSync(STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
+      if (Array.isArray(parsed?.published)) {
+        return parsed.published.filter((e) => typeof e?.key === 'string');
+      }
+    }
+  } catch (err) {
+    console.warn('Could not read published-state.json, starting fresh:', err.message);
+  }
+  return [];
+}
+
+function savePublishedHistory(entries) {
+  try {
+    // Keep the last 250 published proxies to guarantee non-repetition
+    const trimmed = entries.slice(-250);
+    fs.writeFileSync(
+      STATE_FILE,
+      JSON.stringify({ published: trimmed }, null, 2) + '\n',
+      'utf-8'
+    );
+  } catch (err) {
+    console.warn('Could not write published-state.json:', err.message);
+  }
+}
 
 function esc(v) {
   return String(v ?? '')
@@ -108,10 +116,11 @@ async function main() {
       if (!Array.isArray(items)) continue;
       for (const item of items) {
         if (!item?.server || !item?.port || !item?.secret) continue;
-        const key = `${item.server}:${item.port}:${item.secret}`;
+        const key = `${String(item.server).toLowerCase()}:${Number(item.port)}:${String(item.secret).toLowerCase()}`;
         const prev = byKey.get(key);
         const type = item.type || (String(item.secret).toLowerCase().startsWith('ee') ? 'faketls' : 'classic');
         const next = {
+          key,
           server: String(item.server),
           port: Number(item.port),
           secret: String(item.secret),
@@ -130,17 +139,38 @@ async function main() {
   }
 
   let list = Array.from(byKey.values());
-  list.sort((a, b) => b.score - a.score);
-
-  if (Array.isArray(CONFIG.preferredCountries) && CONFIG.preferredCountries.length > 0) {
-    const pref = new Set(CONFIG.preferredCountries.map((c) => c.toUpperCase()));
-    list.sort((a, b) => (pref.has(b.country) ? 1 : 0) - (pref.has(a.country) ? 1 : 0));
-  }
-
-  const chosen = list.slice(0, Math.max(1, Math.min(20, CONFIG.proxiesPerPost || 6)));
-  if (chosen.length === 0) {
+  if (list.length === 0) {
     throw new Error('No proxies fetched from feeds.');
   }
+
+  // Sort by highest score first, prioritizing Iraq-friendly preferred regions
+  const pref = new Set((CONFIG.preferredCountries || []).map((c) => c.toUpperCase()));
+  list.sort((a, b) => {
+    const bp = pref.has(b.country) ? 1 : 0;
+    const ap = pref.has(a.country) ? 1 : 0;
+    if (bp !== ap) return bp - ap;
+    return b.score - a.score;
+  });
+
+  // Deduplicate against previously published proxies (also avoid repeating same server IP consecutively)
+  const history = loadPublishedHistory();
+  const usedKeys = new Set(history.map((h) => h.key));
+  const lastServer = history.length > 0 ? String(history[history.length - 1].server || '') : '';
+
+  let fresh = list.filter((p) => !usedKeys.has(p.key) && p.server !== lastServer);
+  if (fresh.length === 0) {
+    // Fallback: ignore IP match, still exclude exact published key
+    fresh = list.filter((p) => !usedKeys.has(p.key));
+  }
+  if (fresh.length === 0) {
+    // All known proxies were published — pick the least recently used one
+    const lastSeenMap = new Map(history.map((h) => [h.key, h.publishedAt || '']));
+    fresh = [...list].sort((a, b) =>
+      String(lastSeenMap.get(a.key) || '').localeCompare(String(lastSeenMap.get(b.key) || ''))
+    );
+  }
+
+  const chosen = fresh.slice(0, Math.max(1, CONFIG.proxiesPerPost || 1));
 
   const now = new Date();
   const dateStr = new Intl.DateTimeFormat('ar-IQ', {
@@ -164,14 +194,11 @@ async function main() {
   };
 
   const blocks = chosen.map((p, idx) => {
-    const c = COUNTRY_AR[p.country] || { nameAr: p.country || 'دولي', flag: '🌐' };
     const params = new URLSearchParams({ server: p.server, port: String(p.port), secret: p.secret });
     const link = 'https://t.me/proxy?' + params.toString();
     return replaceTokens(CONFIG.templateItem, {
       ...globalTokens,
       '{index}': String(idx + 1),
-      '{flag}': c.flag,
-      '{country}': esc(c.nameAr),
       '{ping}': p.rtt_ms !== null ? String(Math.round(p.rtt_ms)) : '—',
       '{uptime}': p.uptime !== null ? String(Math.round(p.uptime * 100)) : '—',
       '{type}': p.type === 'faketls' ? 'FakeTLS' : p.type === 'secure' ? 'مشفر (dd)' : 'كلاسيكي',
@@ -193,12 +220,9 @@ async function main() {
     const cols = CONFIG.inlineButtonColumns === 1 ? 1 : 2;
     let row = [];
     chosen.forEach((p, idx) => {
-      const c = COUNTRY_AR[p.country] || { nameAr: p.country || 'دولي', flag: '🌐' };
       const params = new URLSearchParams({ server: p.server, port: String(p.port), secret: p.secret });
       const label = replaceTokens(CONFIG.inlineButtonLabel, {
         '{index}': String(idx + 1),
-        '{flag}': c.flag,
-        '{country}': c.nameAr,
         '{ping}': p.rtt_ms !== null ? String(Math.round(p.rtt_ms)) : '—',
         '{type}': p.type,
         '{port}': String(p.port),
@@ -229,7 +253,20 @@ async function main() {
     console.error('Telegram API error:', payload.description || payload);
     process.exit(1);
   }
-  console.log(`Published ${chosen.length} proxies (message_id=${payload.result.message_id}).`);
+
+  // Record published proxy so it will never be repeated on upcoming runs
+  const updatedHistory = [
+    ...history.filter((h) => !chosen.some((c) => c.key === h.key)),
+    ...chosen.map((c) => ({
+      key: c.key,
+      server: c.server,
+      port: c.port,
+      publishedAt: now.toISOString(),
+    })),
+  ];
+  savePublishedHistory(updatedHistory);
+
+  console.log(`Published ${chosen.length} unique proxy (message_id=${payload.result.message_id}, server=${chosen[0].server}).`);
 }
 
 main().catch((err) => {
