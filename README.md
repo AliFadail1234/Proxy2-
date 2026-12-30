@@ -1,11 +1,24 @@
-<div align="center">
+# سَير بروكسي — ناشر بروكسيات تلكرام اليومي
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+مستودع جاهز للنشر اليومي التلقائي لأفضل بروكسيات تلكرام **MTProto / FakeTLS** إلى قناتك مجاناً عبر **GitHub Actions**، باستخدام القالب المخصص لقناة **بروكسي العراق | IRAQ PROXY**.
 
-  <h1>Built with AI Studio</h2>
+## الإعداد (خطوتان فقط بعد المزامنة)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+1. افتح **Settings ← Secrets and variables ← Actions ← New repository secret** وأضف المتغيرين التاليين:
+   - `TELEGRAM_BOT_TOKEN` : رمز البوت من `@BotFather`
+   - `TELEGRAM_CHANNEL_ID` : معرف قناتك (مثال: `@IraqProxyy` أو `-1001234567890`)
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+2. تأكد من أن البوت مضاف كمشرف (**Admin**) في قناتك مع صلاحية نشر الرسائل (**Post Messages**).
 
-</div>
+## التشغيل التلقائي واليدوي
+
+- **مواعيد النشر التلقائي (توقيت بغداد):** `09:00 ص` و `09:00 م` يومياً (`0 6 * * *` و `0 18 * * *` بتوقيت UTC).
+- **للتشغيل اليدوي الفوري:** افتح تبويب **Actions** ← اختر **Daily Telegram Proxies Publisher** ← اضغط **Run workflow**.
+
+## الملفات الرئيسية
+
+- `.github/workflows/daily-proxies.yml` — جدول التشغيل التلقائي على GitHub Actions.
+- `scripts/publish.mjs` — سكربت الجلب والتصنيف وتنسيق القالب والإرسال إلى تلكرام (بدون أي مكتبات خارجية).
+- بقية الملفات تمثل واجهة لوحة التحكم الكاملة لإدارة القالب، الفلاتر، الاستيراد من `tgscope.io`، وفحص سرعة البروكسيات.
+
+> ملاحظة أمان: لا يحتوي هذا المستودع على أي رموز أو أسرار؛ تُقرأ بيانات البوت حصراً من **GitHub Actions Secrets**.

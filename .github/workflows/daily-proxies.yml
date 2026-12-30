@@ -1,0 +1,26 @@
+name: Daily Telegram Proxies Publisher
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 09:00 Asia/Baghdad (UTC+3)
+    - cron: '0 18 * * *'  # 21:00 Asia/Baghdad (UTC+3)
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch, rank & publish best Telegram proxies
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: node scripts/publish.mjs

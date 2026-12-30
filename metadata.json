@@ -1,0 +1,6 @@
+{
+  "name": "سَير بروكسي — ناشر بروكسيات تلكرام اليومي",
+  "description": "تطبيق مجاني لجلب وتصنيف أفضل بروكسيات تلكرام MTProto ونشرها تلقائياً يومياً في قناتك وفق قالبك المخصص، مع دعم الاستيراد من tgscope.io والتشغيل المجاني عبر GitHub Actions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
