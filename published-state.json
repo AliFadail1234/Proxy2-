@@ -23,6 +23,12 @@
       "server": "2.27.12.116",
       "port": 443,
       "publishedAt": "2026-12-31T19:20:41.199Z"
+    },
+    {
+      "key": "vpn.noeye.top:443:ee87933ee6d9a2dbe7f673a4152db26a04706574726f766963682e7275",
+      "server": "vpn.noeye.top",
+      "port": 443,
+      "publishedAt": "2026-12-31T23:16:45.932Z"
     }
   ]
 }
