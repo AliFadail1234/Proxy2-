@@ -201,12 +201,16 @@ export function formatDateTimeInTz(date: Date, timezone: string): {
     safeTz = 'Asia/Baghdad';
   }
 
-  const dateStr = new Intl.DateTimeFormat('ar-IQ', {
+  const dateParts = new Intl.DateTimeFormat('en-US', {
     timeZone: safeTz,
     year: 'numeric',
-    month: 'long',
+    month: 'numeric',
     day: 'numeric',
-  }).format(date);
+  }).formatToParts(date);
+  const dYear = dateParts.find((p) => p.type === 'year')?.value || '2027';
+  const dMonth = dateParts.find((p) => p.type === 'month')?.value || '1';
+  const dDay = dateParts.find((p) => p.type === 'day')?.value || '1';
+  const dateStr = `\u2066${dYear}/${dMonth}/${dDay}\u2069`;
 
   const timeParts = new Intl.DateTimeFormat('en-GB', {
     timeZone: safeTz,
@@ -625,12 +629,16 @@ async function main() {
   }
 
   const now = new Date();
-  const dateStr = new Intl.DateTimeFormat('ar-IQ', {
+  const dateParts = new Intl.DateTimeFormat('en-US', {
     timeZone: CONFIG.timezone,
     year: 'numeric',
-    month: 'long',
+    month: 'numeric',
     day: 'numeric',
-  }).format(now);
+  }).formatToParts(now);
+  const dYear = dateParts.find((p) => p.type === 'year')?.value || '2027';
+  const dMonth = dateParts.find((p) => p.type === 'month')?.value || '1';
+  const dDay = dateParts.find((p) => p.type === 'day')?.value || '1';
+  const dateStr = \`\u2066\${dYear}/\${dMonth}/\${dDay}\u2069\`;
   const timeStr = new Intl.DateTimeFormat('en-GB', {
     timeZone: CONFIG.timezone,
     hour: '2-digit',

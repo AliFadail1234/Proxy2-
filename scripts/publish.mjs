@@ -173,12 +173,16 @@ async function main() {
   const chosen = fresh.slice(0, Math.max(1, CONFIG.proxiesPerPost || 1));
 
   const now = new Date();
-  const dateStr = new Intl.DateTimeFormat('ar-IQ', {
+  const dateParts = new Intl.DateTimeFormat('en-US', {
     timeZone: CONFIG.timezone,
     year: 'numeric',
-    month: 'long',
+    month: 'numeric',
     day: 'numeric',
-  }).format(now);
+  }).formatToParts(now);
+  const dYear = dateParts.find((p) => p.type === 'year')?.value || '2027';
+  const dMonth = dateParts.find((p) => p.type === 'month')?.value || '1';
+  const dDay = dateParts.find((p) => p.type === 'day')?.value || '1';
+  const dateStr = `\u2066${dYear}/${dMonth}/${dDay}\u2069`;
   const timeStr = formatArabicTime(now, CONFIG.timezone);
 
   const channelHandle = CONFIG.channelLabel

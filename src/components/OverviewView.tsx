@@ -189,15 +189,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         <div className="p-4 sm:p-5">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            الموعد التلقائي القادم
+            {config.autoPublishEnabled ? 'الموعد التلقائي القادم' : 'جدولة GitHub اليومية'}
           </div>
           <div className="mt-1.5 truncate text-base font-semibold text-slate-900 dark:text-slate-100">
             {config.autoPublishEnabled && nextScheduledLocalLabel
               ? nextScheduledLocalLabel
-              : 'متوقف حالياً'}
+              : '9 ص · 3 م · 9 م'}
           </div>
           <div className="mt-1 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-            {stats.avgPing !== null ? `متوسط البنك: ${stats.avgPing}ms` : 'بانتظار الفحص'}
+            {config.autoPublishEnabled
+              ? stats.avgPing !== null
+                ? `متوسط البنك: ${stats.avgPing}ms`
+                : 'بانتظار الفحص'
+              : 'توقيت بغداد · عبر GitHub Actions'}
           </div>
         </div>
       </div>
