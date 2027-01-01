@@ -35,6 +35,12 @@
       "server": "proxy.zabuza.ir",
       "port": 443,
       "publishedAt": "2027-01-01T14:29:43.248Z"
+    },
+    {
+      "key": "190.2.144.63:443:eea3c15217ac9f487f3a9c2a1cab661ebb7777772e676f6f676c652e636f6d",
+      "server": "190.2.144.63",
+      "port": 443,
+      "publishedAt": "2027-01-01T19:17:59.980Z"
     }
   ]
 }
