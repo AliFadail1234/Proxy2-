@@ -29,6 +29,12 @@
       "server": "vpn.noeye.top",
       "port": 443,
       "publishedAt": "2026-12-31T23:16:45.932Z"
+    },
+    {
+      "key": "proxy.zabuza.ir:443:eefadf23ea243b00589feccf3b7f02b8bb7777772e636c6f7564666c6172652e636f6d",
+      "server": "proxy.zabuza.ir",
+      "port": 443,
+      "publishedAt": "2027-01-01T14:29:43.248Z"
     }
   ]
 }
