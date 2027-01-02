@@ -11,6 +11,12 @@
       "server": "85.17.89.193",
       "port": 443,
       "publishedAt": "2027-01-01T23:23:30.450Z"
+    },
+    {
+      "key": "vpn.noeye.top:443:ee87933ee6d9a2dbe7f673a4152db26a04706574726f766963682e7275",
+      "server": "vpn.noeye.top",
+      "port": 443,
+      "publishedAt": "2027-01-02T12:59:57.344Z"
     }
   ]
 }
